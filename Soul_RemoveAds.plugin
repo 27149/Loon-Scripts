@@ -1,0 +1,32 @@
+#!name=Soul 去广告精简版
+#!desc=极简重写：去开屏/信息流广告、去关注页顶部「猜你喜欢」联系人、去私聊打招呼弹窗（「狠心错过」）、Soul 全域直连保真实 IP
+#!author=zq
+#!icon=https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/Soul.png
+#!category=去广告
+#!date=2026-12-05
+#!system=ios
+
+[Rule]
+# 1. 广告域名优先拦截（必须放在 soulapp.cn DIRECT 之前，否则不会命中）
+DOMAIN,ad-r.soulapp.cn,REJECT
+DOMAIN,soul-ad.soulapp.cn,REJECT
+DOMAIN,ad.soulapp.cn,REJECT
+
+# 2. 屏蔽 Soul 自建 HTTPDNS，强制回退系统 DNS（保证全域直连和 MITM 命中）
+IP-CIDR,47.56.131.76/32,REJECT,no-resolve
+IP-CIDR,47.110.187.87/32,REJECT,no-resolve
+
+# 3. Soul 全域名走直连，确保 IP 属地显示为真实直连 IP
+DOMAIN-SUFFIX,soulapp.cn,DIRECT
+# 兜底：防止缓存的 HTTPDNS 解析 IP（api-a.soulapp.cn）走代理
+IP-CIDR,47.75.72.47/32,DIRECT,no-resolve
+
+[Script]
+# 开屏广告 + 信息流广告（含第三方 SDK 竞价 biddings），请求阶段秒回空响应
+http-request ^https:\/\/ssp\.soulapp\.cn\/api\/q script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads.js, requires-body=false, timeout=5, tag=Soul去广告-SSP
+
+# 关注页顶部「猜你喜欢」联系人 + 发起私聊打招呼弹窗（「狠心错过」）
+http-response ^https:\/\/(post\.soulapp\.cn\/(post\/relationUser\/chatRooms|v5\/post\/focused|v2\/rec\/user)|api-chat\.soulapp\.cn\/chat\/limitInfo) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads.js, requires-body=true, timeout=10, tag=Soul去广告-净化
+
+[MITM]
+hostname = ssp.soulapp.cn, post.soulapp.cn, api-chat.soulapp.cn
