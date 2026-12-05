@@ -1,5 +1,5 @@
 #!name=Soul 去广告精简版
-#!desc=极简重写：去开屏/信息流广告、去关注页顶部「猜你喜欢」联系人、去私聊打招呼弹窗（「狠心错过」）、Soul 全域直连保真实 IP
+#!desc=v1.1 · 去开屏/信息流广告、去关注页顶部「猜你喜欢」联系人（改为 http-request 直接拦截，修复关抓包后重现）、去私聊打招呼弹窗（「狠心错过」）、Soul 全域直连保真实 IP
 #!author=zq
 #!icon=https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/Soul.png
 #!category=去广告
@@ -22,11 +22,11 @@ DOMAIN-SUFFIX,soulapp.cn,DIRECT
 IP-CIDR,47.75.72.47/32,DIRECT,no-resolve
 
 [Script]
-# 开屏广告 + 信息流广告（含第三方 SDK 竞价 biddings），请求阶段秒回空响应
-http-request ^https:\/\/ssp\.soulapp\.cn\/api\/q script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads.js, requires-body=false, timeout=5, tag=Soul去广告-SSP
+# 开屏/信息流广告（含第三方竞价）+ 关注页顶部「猜你喜欢」联系人：均在请求阶段直接秒回空 JSON
+http-request ^https:\/\/(ssp\.soulapp\.cn\/api\/q|post\.soulapp\.cn\/(post\/relationUser\/chatRooms|v2\/rec\/user)) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads.js, requires-body=false, timeout=5, tag=Soul去广告-拦截
 
-# 关注页顶部「猜你喜欢」联系人 + 发起私聊打招呼弹窗（「狠心错过」）
-http-response ^https:\/\/(post\.soulapp\.cn\/(post\/relationUser\/chatRooms|v5\/post\/focused|v2\/rec\/user)|api-chat\.soulapp\.cn\/chat\/limitInfo) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads.js, requires-body=true, timeout=10, tag=Soul去广告-净化
+# 关注流推荐兜底 + 发起私聊打招呼弹窗（「狠心错过」）
+http-response ^https:\/\/(post\.soulapp\.cn\/v5\/post\/focused|api-chat\.soulapp\.cn\/chat\/limitInfo) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads.js, requires-body=true, timeout=10, tag=Soul去广告-净化
 
 [MITM]
 hostname = ssp.soulapp.cn, post.soulapp.cn, api-chat.soulapp.cn

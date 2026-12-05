@@ -1,41 +1,60 @@
 /**
  * Soul 去广告精简版（单文件）
  * 1. 开屏广告 + 信息流广告（含第三方 SDK 竞价 biddings）：http-request 拦截 ssp.soulapp.cn/api/q 秒回空广告
- * 2. 关注页顶部「猜你喜欢」联系人：清理 post/relationUser/chatRooms、v5/post/focused、v2/rec/user
+ * 2. 关注页顶部「猜你喜欢」联系人：http-request 直接秒回空的 post/relationUser/chatRooms 与 v2/rec/user，
+ *    避免 http-response 解压 gzip / HTTP2 响应体时在非抓包模式下失效；v5/post/focused 保留 http-response 兜底
  * 3. 私聊打招呼/送花弹窗（「狠心错过」）：api-chat.soulapp.cn/chat/limitInfo 置 data.limit = false
  */
 
 (function () {
   var url = ($request && $request.url) || "";
 
-  // 1) http-request: 开屏 + 信息流 SSP 广告（含第三方竞价 biddings），直接秒回空响应
+  // 1) http-request: 直接秒回空 JSON，不依赖服务端响应体解压
   if (typeof $response === "undefined") {
+    var mockBody;
+    if (/\/post\/relationUser\/chatRooms(\?|$)/.test(url)) {
+      mockBody = JSON.stringify({
+        code: 10001,
+        data: { userList: [], hasNext: false },
+        success: true
+      });
+    } else if (/\/v2\/rec\/user(\?|$)/.test(url)) {
+      mockBody = JSON.stringify({
+        code: 10001,
+        data: { position: -1 },
+        success: true
+      });
+    } else {
+      // ssp.soulapp.cn/api/q
+      mockBody = JSON.stringify({
+        code: 200,
+        message: "",
+        data: {
+          reqId: "",
+          cnt: 0,
+          prs: [],
+          prePrs: [],
+          preLoadUrls: [],
+          expr: {},
+          frequencyResults: [],
+          idid: "00000000-0000-0000-0000-000000000000",
+          strategy: {},
+          biddings: []
+        }
+      });
+    }
+
     $done({
       response: {
         status: 200,
         headers: { "Content-Type": "application/json;charset=utf-8" },
-        body: JSON.stringify({
-          code: 200,
-          message: "",
-          data: {
-            reqId: "",
-            cnt: 0,
-            prs: [],
-            prePrs: [],
-            preLoadUrls: [],
-            expr: {},
-            frequencyResults: [],
-            idid: "00000000-0000-0000-0000-000000000000",
-            strategy: {},
-            biddings: []
-          }
-        })
+        body: mockBody
       }
     });
     return;
   }
 
-  // 2) http-response: 关注页「猜你喜欢」+ 私聊打招呼弹窗
+  // 2) http-response: 仅处理需要保留原始数据的接口
   var body = $response.body;
   if (!body) {
     $done({});
@@ -53,20 +72,8 @@
   var data = json && json.data;
   var changed = false;
 
-  if (/\/post\/relationUser\/chatRooms(\?|$)/.test(url)) {
-    // 关注页顶部「猜你喜欢」联系人列表（relationType=16 / subTitle="猜你喜欢"）
-    if (data && Array.isArray(data.userList) && data.userList.length > 0) {
-      var filtered = data.userList.filter(function (u) {
-        return u && u.subTitle !== "猜你喜欢" && u.relationType !== 16;
-      });
-      if (filtered.length !== data.userList.length) {
-        data.userList = filtered;
-        if (filtered.length === 0 && "hasNext" in data) data.hasNext = false;
-        changed = true;
-      }
-    }
-  } else if (/\/v5\/post\/focused(\?|$)/.test(url)) {
-    // 关注流兜底：清空插入的推荐用户/推荐帖子
+  if (/\/v5\/post\/focused(\?|$)/.test(url)) {
+    // 关注流兜底：保留 posts，仅清空插入的推荐用户/推荐帖子
     if (data && typeof data === "object") {
       if (Array.isArray(data.recUsers) && data.recUsers.length > 0) {
         data.recUsers = [];
@@ -74,23 +81,6 @@
       }
       if (Array.isArray(data.recPosts) && data.recPosts.length > 0) {
         data.recPosts = [];
-        changed = true;
-      }
-    }
-  } else if (/\/v2\/rec\/user(\?|$)/.test(url)) {
-    // 关注页/推荐页顶部推荐用户模块兜底
-    if (Array.isArray(json.data) && json.data.length > 0) {
-      json.data = [];
-      changed = true;
-    } else if (data && typeof data === "object") {
-      for (var k in data) {
-        if (Object.prototype.hasOwnProperty.call(data, k) && Array.isArray(data[k]) && data[k].length > 0) {
-          data[k] = [];
-          changed = true;
-        }
-      }
-      if (data.position !== -1) {
-        data.position = -1;
         changed = true;
       }
     }
