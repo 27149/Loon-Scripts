@@ -1,5 +1,5 @@
 #!name=Soul 去广告精简版
-#!desc=v1.1 · 去开屏/信息流广告、去关注页顶部「猜你喜欢」联系人（改为 http-request 直接拦截，修复关抓包后重现）、去私聊打招呼弹窗（「狠心错过」）、Soul 全域直连保真实 IP
+#!desc=v1.2 · 去开屏/信息流广告、去关注页顶部「猜你喜欢」联系人、去私聊打招呼弹窗（「狠心错过」）、Soul 全域直连保真实 IP（含命中日志）
 #!author=zq
 #!icon=https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/Soul.png
 #!category=去广告

@@ -12,13 +12,16 @@
   // 1) http-request: 直接秒回空 JSON，不依赖服务端响应体解压
   if (typeof $response === "undefined") {
     var mockBody;
+    var tag = "ssp";
     if (/\/post\/relationUser\/chatRooms(\?|$)/.test(url)) {
+      tag = "chatRooms";
       mockBody = JSON.stringify({
         code: 10001,
         data: { userList: [], hasNext: false },
         success: true
       });
     } else if (/\/v2\/rec\/user(\?|$)/.test(url)) {
+      tag = "rec/user";
       mockBody = JSON.stringify({
         code: 10001,
         data: { position: -1 },
@@ -44,6 +47,7 @@
       });
     }
 
+    console.log("[SoulAds] REQ命中: " + tag);
     $done({
       response: {
         status: 200,
