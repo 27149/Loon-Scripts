@@ -48,6 +48,17 @@
     }
 
     console.log("[SoulAds] REQ命中: " + tag);
+    try {
+      $httpClient.post(
+        {
+          url: "http://192.168.110.196:18923/log",
+          timeout: 2,
+          headers: { "Content-Type": "text/plain" },
+          body: "HIT[" + tag + "] " + url.split("?")[0]
+        },
+        function () {}
+      );
+    } catch (e) {}
     $done({
       response: {
         status: 200,
