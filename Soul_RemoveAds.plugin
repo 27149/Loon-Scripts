@@ -1,5 +1,5 @@
 #!name=Soul 去广告精简版
-#!desc=v1.4 · 去开屏/信息流广告、屏蔽派对(chat-live)与关注页顶部「猜你喜欢」、关闭 post.soulapp.cn 特殊网络灰度(exp 1099/1100/893)并补齐第3个 HTTPDNS IP、去私聊弹窗、全域直连保真实 IP
+#!desc=v1.5 · 新增 PROTOCOL,QUIC,REJECT 强制回退 TCP 测试，并将关注页 chatRooms/rec 拆为独立脚本规则便于观察命中
 #!author=zq
 #!icon=https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/Soul.png
 #!category=去广告
@@ -7,6 +7,9 @@
 #!system=ios
 
 [Rule]
+# 0. 屏蔽 QUIC（UDP/443），强制回退 TCP 走 MitM
+PROTOCOL,QUIC,REJECT
+
 # 1. 广告域名与派对域名优先拦截（必须放在 soulapp.cn DIRECT 之前，否则不会命中）
 DOMAIN,ad-r.soulapp.cn,REJECT
 DOMAIN,soul-ad.soulapp.cn,REJECT
@@ -24,8 +27,11 @@ DOMAIN-SUFFIX,soulapp.cn,DIRECT
 IP-CIDR,47.75.72.47/32,DIRECT,no-resolve
 
 [Script]
-# 开屏/信息流广告（含第三方竞价）+ 关注页顶部「猜你喜欢」派对联系人：均在请求阶段秒回空 JSON
-http-request ^https:\/\/(ssp\.soulapp\.cn\/api\/q|post\.soulapp\.cn\/(post\/relationUser\/chatRooms|v2\/rec\/user)) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads_v3.js, requires-body=false, timeout=5, tag=Soul去广告-拦截
+# 开屏/信息流广告（含第三方竞价）
+http-request ^https:\/\/ssp\.soulapp\.cn\/api\/q script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads_v3.js, requires-body=false, timeout=5, tag=Soul去广告-SSP
+
+# 关注页顶部「猜你喜欢」派对联系人（独立规则）
+http-request ^https:\/\/post\.soulapp\.cn\/(post\/relationUser\/chatRooms|v2\/rec\/user) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads_v3.js, requires-body=false, timeout=5, tag=Soul去广告-关注页
 
 # 关闭 post.soulapp.cn 网络灰度 + 关注流推荐兜底 + 发起私聊打招呼弹窗（「狠心错过」）
 http-response ^https:\/\/(photon-open-api\.soulapp\.cn\/experiment\/listConfig|post\.soulapp\.cn\/v5\/post\/focused|api-chat\.soulapp\.cn\/chat\/limitInfo) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads_v3.js, requires-body=true, timeout=10, tag=Soul去广告-净化
