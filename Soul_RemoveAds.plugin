@@ -1,5 +1,5 @@
 #!name=Soul 去广告精简版
-#!desc=v1.7（回退至 v1.4 结构）· 去开屏/信息流广告、屏蔽派对(chat-live)与关注页顶部「猜你喜欢」、关闭 post.soulapp.cn 特殊网络灰度(exp 1099/1100/893)并屏蔽3个 HTTPDNS IP、去私聊弹窗、全域直连保真实 IP
+#!desc=v1.8 · 补齐第4个 HTTPDNS IP(47.96.177.75)，并仿瑞幸方案将 ssp/post/api-chat 裸 IP 写入 [MITM] 与脚本正则，解决关抓包后裸 IP 绕过导致开屏/信息流/猜你喜欢复活
 #!author=zq
 #!icon=https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/Soul.png
 #!category=去广告
@@ -7,28 +7,28 @@
 #!system=ios
 
 [Rule]
-# 1. 广告域名与派对域名优先拦截（必须放在 soulapp.cn DIRECT 之前，否则不会命中）
+# 1. 广告域名与派对域名优先拦截（必须放在 soulapp.cn DIRECT 之前）
 DOMAIN,ad-r.soulapp.cn,REJECT
 DOMAIN,soul-ad.soulapp.cn,REJECT
 DOMAIN,ad.soulapp.cn,REJECT
 DOMAIN,chat-live.soulapp.cn,REJECT
 
-# 2. 屏蔽 Soul 自建 HTTPDNS（含备用节点 47.243.147.125），强制回退系统 DNS
+# 2. 屏蔽 Soul 自建 HTTPDNS（4 个已知节点），强制回退系统 DNS
 IP-CIDR,47.56.131.76/32,REJECT,no-resolve
 IP-CIDR,47.110.187.87/32,REJECT,no-resolve
 IP-CIDR,47.243.147.125/32,REJECT,no-resolve
+IP-CIDR,47.96.177.75/32,REJECT,no-resolve
 
 # 3. Soul 全域名走直连，确保 IP 属地显示为真实直连 IP
 DOMAIN-SUFFIX,soulapp.cn,DIRECT
-# 兜底：防止缓存的 HTTPDNS 解析 IP（api-a.soulapp.cn）走代理
 IP-CIDR,47.75.72.47/32,DIRECT,no-resolve
 
 [Script]
-# 开屏/信息流广告（含第三方竞价）+ 关注页顶部「猜你喜欢」派对联系人：均在请求阶段秒回空 JSON
-http-request ^https:\/\/(ssp\.soulapp\.cn\/api\/q|post\.soulapp\.cn\/(post\/relationUser\/chatRooms|v2\/rec\/user)) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads_v3.js, requires-body=false, timeout=5, tag=Soul去广告-拦截
+# 开屏/信息流广告（含第三方竞价）+ 关注页顶部「猜你喜欢」派对联系人（同时兼容域名与裸 IP 连接）
+http-request ^https:\/\/((ssp\.soulapp\.cn|47\.99\.42\.29|116\.62\.47\.28|120\.27\.235\.201|47\.97\.215\.55)\/api\/q|(post\.soulapp\.cn|47\.96\.7\.91|47\.96\.20\.45|47\.96\.11\.46|121\.196\.203\.183|121\.196\.197\.147|118\.31\.7\.235|116\.62\.28\.7)\/(post\/relationUser\/chatRooms|v2\/rec\/user)) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads_v3.js, requires-body=false, timeout=5, tag=Soul去广告-拦截
 
 # 关闭 post.soulapp.cn 网络灰度 + 关注流推荐兜底 + 发起私聊打招呼弹窗（「狠心错过」）
-http-response ^https:\/\/(photon-open-api\.soulapp\.cn\/experiment\/listConfig|post\.soulapp\.cn\/v5\/post\/focused|api-chat\.soulapp\.cn\/chat\/limitInfo) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads_v3.js, requires-body=true, timeout=10, tag=Soul去广告-净化
+http-response ^https:\/\/(photon-open-api\.soulapp\.cn\/experiment\/listConfig|(post\.soulapp\.cn|api-chat\.soulapp\.cn|47\.96\.7\.91|47\.96\.20\.45|47\.96\.11\.46|121\.196\.203\.183|121\.196\.197\.147|118\.31\.7\.235|116\.62\.28\.7)\/(v5\/post\/focused|chat\/limitInfo)) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads_v3.js, requires-body=true, timeout=10, tag=Soul去广告-净化
 
 [MITM]
-hostname = ssp.soulapp.cn, post.soulapp.cn, api-chat.soulapp.cn, photon-open-api.soulapp.cn
+hostname = %APPEND% ssp.soulapp.cn, post.soulapp.cn, api-chat.soulapp.cn, photon-open-api.soulapp.cn, 47.99.42.29, 116.62.47.28, 120.27.235.201, 47.97.215.55, 47.96.7.91, 47.96.20.45, 47.96.11.46, 121.196.203.183, 121.196.197.147, 118.31.7.235, 116.62.28.7
