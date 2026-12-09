@@ -1,5 +1,5 @@
 #!name=Soul 去广告精简版
-#!desc=v1.8 · 补齐第4个 HTTPDNS IP(47.96.177.75)，并仿瑞幸方案将 ssp/post/api-chat 裸 IP 写入 [MITM] 与脚本正则，解决关抓包后裸 IP 绕过导致开屏/信息流/猜你喜欢复活
+#!desc=v1.9 · 修复 v1.8 中 [MITM] 误写 %APPEND% 导致首位域名 ssp.soulapp.cn 无法解密（变成未解密 TCP）的 Bug，保留裸 IP 与 4 个 HTTPDNS 拦截
 #!author=zq
 #!icon=https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/Soul.png
 #!category=去广告
@@ -31,4 +31,4 @@ http-request ^https:\/\/((ssp\.soulapp\.cn|47\.99\.42\.29|116\.62\.47\.28|120\.2
 http-response ^https:\/\/(photon-open-api\.soulapp\.cn\/experiment\/listConfig|(post\.soulapp\.cn|api-chat\.soulapp\.cn|47\.96\.7\.91|47\.96\.20\.45|47\.96\.11\.46|121\.196\.203\.183|121\.196\.197\.147|118\.31\.7\.235|116\.62\.28\.7)\/(v5\/post\/focused|chat\/limitInfo)) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads_v3.js, requires-body=true, timeout=10, tag=Soul去广告-净化
 
 [MITM]
-hostname = %APPEND% ssp.soulapp.cn, post.soulapp.cn, api-chat.soulapp.cn, photon-open-api.soulapp.cn, 47.99.42.29, 116.62.47.28, 120.27.235.201, 47.97.215.55, 47.96.7.91, 47.96.20.45, 47.96.11.46, 121.196.203.183, 121.196.197.147, 118.31.7.235, 116.62.28.7
+hostname = ssp.soulapp.cn, post.soulapp.cn, api-chat.soulapp.cn, photon-open-api.soulapp.cn, 47.99.42.29, 116.62.47.28, 120.27.235.201, 47.97.215.55, 47.96.7.91, 47.96.20.45, 47.96.11.46, 121.196.203.183, 121.196.197.147, 118.31.7.235, 116.62.28.7
