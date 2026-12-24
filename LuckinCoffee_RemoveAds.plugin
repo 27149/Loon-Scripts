@@ -1,8 +1,15 @@
-#!name=瑞幸咖啡去广告 v23
-#!desc=v23 (2026-12-10 14:45) 触达弹窗源头拦截扩至全页面 /*/contactor/modules（新增覆盖订单详情/取餐码页 orderDetail），零闪烁不弹容器，保留 webdialog 兜底与会话安全阀
+#!name=瑞幸咖啡去广告 v24
+#!desc=v24 (2026-12-25) 修复 [MITM] 误写 %APPEND% 导致 capi.lkcoffee.com 无法解密的 Bug，新增屏蔽瑞幸使用的腾讯 HTTPDNS 节点（119.29.29.87/89/91、119.28.28.87）强制回退系统 DNS，保留全页面 /*/contactor/modules 弹窗源头拦截与安全阀
 #!author=zq
 #!icon=https://raw.githubusercontent.com/27149/Loon-Scripts/main/luckin/icon.png
-#!date=2026-12-10
+#!date=2026-12-25
+
+[Rule]
+# 屏蔽瑞幸使用的腾讯 HTTPDNS 节点，强制回退系统 DNS 走域名 SNI（避免切网/换 IP 绕过 MITM）
+IP-CIDR,119.29.29.87/32,REJECT,no-resolve
+IP-CIDR,119.29.29.89/32,REJECT,no-resolve
+IP-CIDR,119.29.29.91/32,REJECT,no-resolve
+IP-CIDR,119.28.28.87/32,REJECT,no-resolve
 
 [Script]
 # capi：开屏 + effect/modules + /*/contactor/modules(全页面弹窗源头) + preRecommender（均带安全阀）
@@ -10,4 +17,4 @@
 http-request ^https:\/\/(capi|mkt)\.lkcoffee\.com\/ script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/luckin/luckin_v23.js, requires-body=false, timeout=10, tag=瑞幸去广告
 
 [MITM]
-hostname = %APPEND% capi.lkcoffee.com, mkt.lkcoffee.com, 152.136.248.40
+hostname = capi.lkcoffee.com, mkt.lkcoffee.com, 152.136.248.40
