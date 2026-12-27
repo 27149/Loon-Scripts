@@ -1,5 +1,6 @@
 #!name=美团外卖 · 开屏过滤
 #!desc=1.0 | 过滤美团外卖品牌开屏图片及启动广告素材，需开启复写和 MitM。
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/11/a8/8d/11a88d07-1a40-29ee-9caa-d72e40feed8a/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/100x100bb.jpg
 #!author=Jonny & Codex
 
 [Rewrite]
