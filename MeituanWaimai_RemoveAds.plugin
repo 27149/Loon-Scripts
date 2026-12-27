@@ -1,0 +1,16 @@
+#!name=美团外卖 · 开屏过滤
+#!desc=1.0 | 过滤美团外卖品牌开屏图片及启动广告素材，需开启复写和 MitM。
+#!author=Jonny & Codex
+
+[Rewrite]
+# 美团外卖启动图片
+^https?:\/\/wmapi\.meituan\.com\/api\/v[0-9]+\/startpicture(?:[/?]|$) reject
+# 美团外卖品牌开屏图（含 CDN 缩放后缀）
+^https?:\/\/(?:img|p[01])\.meituan\.net\/bizad\/bizad_brandCpt_[^/?]+\.(?:jpe?g|png|webp|gif|avif)(?:@[^?]*)?(?:\?|$) reject
+# 美团广告素材
+^https?:\/\/s3plus\.meituan\.net\/v\d+\/[^/]+\/linglong\/[^?]+\.(?:gif|jpe?g|mp4|webp)(?:\?|$) reject
+^https?:\/\/img\.meituan\.net\/(?:adunion|display|midas)\/[^?]+\.(?:gif|jpe?g|webp|mp4)(?:\?|$) reject
+^https?:\/\/p[01]\.meituan\.net\/bizad\/[^?]+\.(?:gif|jpe?g|webp|mp4)(?:\?|$) reject
+
+[Mitm]
+hostname = wmapi.meituan.com, s3plus.meituan.net, img.meituan.net, p0.meituan.net, p1.meituan.net
