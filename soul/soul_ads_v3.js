@@ -1,11 +1,12 @@
 /**
- * Soul 去广告精简版 v1.5（单文件）
+ * Soul 去广告精简版 v1.6（单文件）
  * 1. 开屏广告 + 信息流广告（含第三方 SDK 竞价 biddings）：http-request 拦截 ssp.soulapp.cn/api/q 秒回空广告
  * 2. 关注页顶部「猜你喜欢」派对联系人：http-request 直接秒回 code=10001 空列表（覆盖本地缓存）
  * 3. 关闭仅针对 post.soulapp.cn 的网络灰度实验（photon-open-api exp 1099/1100/893），防止 post.soulapp.cn 绕过 MitM
  * 4. 关注流推荐兜底：v5/post/focused 清空 recUsers / recPosts
  * 5. 私聊打招呼/送花弹窗（「狠心错过」）：api-chat.soulapp.cn/chat/limitInfo 置 data.limit = false
  * 6. 私聊输入框「小助手将提供实时聊天建议」浮标：api-chat.soulapp.cn/chat/aigc/preCheckConfig 关闭全部自动触发开关
+ * 7. 聊天页顶部「近期互动/近期聊过」与「再遇见」横栏：chatList/top/recommendList 秒回空列表，chat/entrance/first 移除 meetAgainPreview
  */
 
 (function () {
@@ -24,6 +25,13 @@
       mockBody = JSON.stringify({
         code: 10001,
         data: { position: -1 },
+        success: true
+      });
+    } else if (/\/chatList\/top\/recommendList(\?|$)/.test(url)) {
+      mockBody = JSON.stringify({
+        code: 10001,
+        message: "success",
+        data: { recUserList: [] },
         success: true
       });
     } else {
@@ -134,6 +142,12 @@
         data.sessionLimit = 0;
         changed = true;
       }
+    }
+  } else if (/\/chat\/entrance\/first(\?|$)/.test(url)) {
+    // 隐藏聊天页顶部「再遇见」入口
+    if (data && typeof data === "object" && Object.prototype.hasOwnProperty.call(data, "meetAgainPreview")) {
+      delete data.meetAgainPreview;
+      changed = true;
     }
   }
 
