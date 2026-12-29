@@ -1,9 +1,9 @@
 #!name=Soul 去广告精简版
-#!desc=v1.9 · 修复 v1.8 中 [MITM] 误写 %APPEND% 导致首位域名 ssp.soulapp.cn 无法解密（变成未解密 TCP）的 Bug，保留裸 IP 与 4 个 HTTPDNS 拦截
+#!desc=v1.10 · 新增屏蔽私聊输入框弹起键盘时的「小助手将提供实时聊天建议」浮标（关闭 chat/aigc/preCheckConfig 开关）
 #!author=zq
 #!icon=https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/Soul.png
 #!category=去广告
-#!date=2026-12-06
+#!date=2026-12-29
 #!system=ios
 
 [Rule]
@@ -27,8 +27,8 @@ IP-CIDR,47.75.72.47/32,DIRECT,no-resolve
 # 开屏/信息流广告（含第三方竞价）+ 关注页顶部「猜你喜欢」派对联系人（同时兼容域名与裸 IP 连接）
 http-request ^https:\/\/((ssp\.soulapp\.cn|47\.99\.42\.29|116\.62\.47\.28|120\.27\.235\.201|47\.97\.215\.55)\/api\/q|(post\.soulapp\.cn|47\.96\.7\.91|47\.96\.20\.45|47\.96\.11\.46|121\.196\.203\.183|121\.196\.197\.147|118\.31\.7\.235|116\.62\.28\.7)\/(post\/relationUser\/chatRooms|v2\/rec\/user)) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads_v3.js, requires-body=false, timeout=5, tag=Soul去广告-拦截
 
-# 关闭 post.soulapp.cn 网络灰度 + 关注流推荐兜底 + 发起私聊打招呼弹窗（「狠心错过」）
-http-response ^https:\/\/(photon-open-api\.soulapp\.cn\/experiment\/listConfig|(post\.soulapp\.cn|api-chat\.soulapp\.cn|47\.96\.7\.91|47\.96\.20\.45|47\.96\.11\.46|121\.196\.203\.183|121\.196\.197\.147|118\.31\.7\.235|116\.62\.28\.7)\/(v5\/post\/focused|chat\/limitInfo)) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads_v3.js, requires-body=true, timeout=10, tag=Soul去广告-净化
+# 关闭 post.soulapp.cn 网络灰度 + 关注流推荐兜底 + 发起私聊打招呼弹窗 + 私聊输入框「实时聊天建议」小助手浮标
+http-response ^https:\/\/(photon-open-api\.soulapp\.cn\/experiment\/listConfig|(post\.soulapp\.cn|api-chat\.soulapp\.cn|47\.96\.7\.91|47\.96\.20\.45|47\.96\.11\.46|121\.196\.203\.183|121\.196\.197\.147|118\.31\.7\.235|116\.62\.28\.7)\/(v5\/post\/focused|chat\/limitInfo|chat\/aigc\/preCheckConfig)) script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/soul/soul_ads_v3.js, requires-body=true, timeout=10, tag=Soul去广告-净化
 
 [MITM]
 hostname = ssp.soulapp.cn, post.soulapp.cn, api-chat.soulapp.cn, photon-open-api.soulapp.cn, 47.99.42.29, 116.62.47.28, 120.27.235.201, 47.97.215.55, 47.96.7.91, 47.96.20.45, 47.96.11.46, 121.196.203.183, 121.196.197.147, 118.31.7.235, 116.62.28.7
