@@ -1,5 +1,5 @@
 #!name=美团外卖 · 开屏过滤
-#!desc=1.1 | 新增拦截美团外卖品牌/运营开屏视频（s3plus brandcpt-vedio / yunying-video，含无扩展名视频链接），需开启复写和 MitM。
+#!desc=1.2 | 补齐 brandcpt-vedio/yunying-video 的 w/ws 兜底域名与带尺寸前缀的 bizad 广告图拦截，需开启复写和 MitM。
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/11/a8/8d/11a88d07-1a40-29ee-9caa-d72e40feed8a/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/100x100bb.jpg
 #!author=Jonny & Codex
 
@@ -9,11 +9,11 @@
 # 美团外卖品牌开屏图（含 CDN 缩放后缀）
 ^https?:\/\/(?:img|p[01])\.meituan\.net\/bizad\/bizad_brandCpt_[^/?]+\.(?:jpe?g|png|webp|gif|avif)(?:@[^?]*)?(?:\?|$) reject
 # 美团外卖品牌/运营开屏视频（brandcpt-vedio 常无 .mp4 后缀）
-^https?:\/\/s3plus\.meituan\.net\/v\d+\/[^/]+\/(?:brandcpt-(?:vedio|video)|yunying-video)\/ reject
+^https?:\/\/(?:s3plus|w|ws)\.meituan\.net\/v\d+\/[^/]+\/(?:brandcpt-(?:vedio|video)|yunying-video)\/ reject
 # 美团广告素材
 ^https?:\/\/s3plus\.meituan\.net\/v\d+\/[^/]+\/linglong\/[^?]+\.(?:gif|jpe?g|mp4|webp)(?:\?|$) reject
 ^https?:\/\/img\.meituan\.net\/(?:adunion|display|midas)\/[^?]+\.(?:gif|jpe?g|webp|mp4)(?:\?|$) reject
-^https?:\/\/p[01]\.meituan\.net\/bizad\/[^?]+\.(?:gif|jpe?g|webp|mp4)(?:\?|$) reject
+^https?:\/\/(?:img|p[01])\.meituan\.net\/(?:\d+\.\d+\.\d+\/)?bizad\/[^?]+\.(?:gif|jpe?g|png|webp|mp4|avif)(?:@[^?]*)?(?:\?|$) reject
 
 [Mitm]
 hostname = wmapi.meituan.com, s3plus.meituan.net, img.meituan.net, p0.meituan.net, p1.meituan.net
