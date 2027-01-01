@@ -1,0 +1,13 @@
+#!name=台湾旗帜替换
+#!desc=v1.0 · 将订阅节点中的 🇹🇼（国行 iPhone 显示为 X）替换为 🇨🇳，可在参数中自定义 Emoji；仅刷新订阅时运行，日常零耗电。
+#!author=zq
+#!icon=https://raw.githubusercontent.com/27149/Loon-Scripts/main/icons/global_pixel.png
+#!tag=解析器
+#!type=parser
+#!date=2027-01-01
+
+[Argument]
+flag = input, "🇨🇳", tag=替换旗帜, desc=用来替代 🇹🇼 的 Emoji（如 🇨🇳 / 🧋 / 🗺️）
+
+[Script]
+generic script-path=https://raw.githubusercontent.com/27149/Loon-Scripts/main/parser/tw_flag_fix.js, tag=台湾旗帜替换, timeout=15, argument=[{flag}]
